@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>智能乒乓预约系统 - 演示看板</title>
+    <style>
+        :root { --blue: #2563eb; --red: #ef4444; --orange: #f59e0b; --bg: #f1f5f9; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; background: var(--bg); font-family: -apple-system, sans-serif; }
+        .app { display: flex; flex-direction: column; height: 100vh; }
+        
+        /* 顶部导航 */
+        .header { background: #fff; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; z-index: 100; }
+        .nav-group { display: flex; background: #f1f5f9; padding: 3px; border-radius: 8px; }
+        .nav-item { border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; color: #64748b; }
+        .nav-item.active { background: #fff; color: var(--blue); box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .date { font-weight: bold; font-size: 14px; }
+
+        /* 表格区域 */
+        .grid-container { flex: 1; overflow: auto; background: #fff; position: relative; }
+        table { border-collapse: collapse; table-layout: fixed; min-width: 1200px; width: 100%; }
+        th, td { border: 0.5px solid #e2e8f0; text-align: center; height: 65px; position: relative; }
+        
+        /* 粘性定位 */
+        thead th { position: sticky; top: 0; background: #f8fafc; z-index: 20; font-size: 11px; color: #64748b; border-bottom: 2px solid #e2e8f0; }
+        .sticky-col { position: sticky; left: 0; background: #f8fafc; width: 90px; z-index: 30; font-weight: bold; border-right: 2px solid #e2e8f0; font-size: 13px; }
+        thead th.sticky-col { z-index: 40; }
+
+        /* 球拍 UI 状态 */
+        .racket-ui { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+        .full { background: #fee2e2; }
+        .half { background: #fefce8; cursor: pointer; }
+        .racket { position: relative; width: 24px; height: 24px; }
+        .r-head { width: 100%; height: 100%; border-radius: 50%; border: 1.5px solid; }
+        .r-full { background: var(--red); border-color: #991b1b; }
+        .r-half { width: 50%; background: var(--orange); border-color: #92400e; border-radius: 24px 0 0 24px; border-right: none; }
+        .r-stick { position: absolute; bottom: -7px; left: 10px; width: 4px; height: 10px; background: #333; border-radius: 2px; }
+        .tag { font-size: 10px; font-weight: bold; }
+
+        .footer { padding: 8px 16px; background: #fff; border-top: 1px solid #e2e8f0; font-size: 11px; color: #94a3b8; }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <div class="header">
+        <div class="nav-group">
+            <button id="cBtn" class="nav-item active" onclick="switchView('coach')">教练视图</button>
+            <button id="tBtn" class="nav-item" onclick="switchView('table')">桌台视图</button>
+        </div>
+        <div class="date">2026-04-22</div>
+    </div>
+
+    <div class="grid-container">
+        <table>
+            <thead>
+                <tr>
+                    <th class="sticky-col" id="colHeader">教练</th>
+                    <th>08:00</th><th>09:00</th><th>10:00</th><th>11:00</th><th>12:00</th><th>13:00</th><th>14:00</th><th>15:00</th><th>16:00</th><th>17:00</th><th>18:00</th><th>19:00</th><th>20:00</th>
+                </tr>
+            </thead>
+            <tbody id="gridBody"></tbody>
+        </table>
+    </div>
+
+    <div class="footer">
+        🔴 红色全满 &nbsp;&nbsp; 🟡 黄色待拼桌（点击可互动） &nbsp;&nbsp; [建议横屏操作]
+    </div>
+</div>
+
+<script>
+    const coachList = ["张教练", "王教练", "李教练", "陈教练", "赵教练", "孙教练"];
+    const tableList = ["01号桌", "02号桌", "03号桌", "04号桌", "05号桌", "06号桌", "07号桌"];
+
+    function switchView(mode) {
+        document.getElementById('cBtn').classList.toggle('active', mode === 'coach');
+        document.getElementById('tBtn').classList.toggle('active', mode === 'table');
+        document.getElementById('colHeader').innerText = mode === 'coach' ? '教练' : '桌台';
+        render(mode);
+    }
+
+    function render(mode) {
+        const body = document.getElementById('gridBody');
+        const list = mode === 'coach' ? coachList : tableList;
+        let html = '';
+
+        list.forEach((name, i) => {
+            html += `<tr><td class="sticky-col">${name}</td>`;
+            for (let h = 8; h <= 20; h++) {
+                // 模拟数据分布
+                if (i === 0 && h === 10) { 
+                    html += `<td class="full"><div class="racket-ui"><div class="racket"><div class="r-
